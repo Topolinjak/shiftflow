@@ -4,12 +4,18 @@ import { Link } from "react-router-dom";
 import { ApiError } from "../api/auth";
 import {
   createShift,
+  exportWeeklyShiftsCsv,
   getEmployees,
   getWeeklyShifts,
   publishWeek
 } from "../api/shifts";
 import type { Employee, Shift } from "../api/shifts";
 import { useAuth } from "../auth/useAuth";
+import {
+  buildExportFileName,
+  countCsvDataRows,
+  describeExport
+} from "../lib/csv-export";
 import {
   addDays,
   displayDate,
@@ -114,6 +120,7 @@ function WeekEditor({
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
+  const [exporting, setExporting] = useState(false);
 
   const [employeeId, setEmployeeId] = useState("");
   const [date, setDate] = useState(weekStart);
@@ -245,6 +252,33 @@ function WeekEditor({
     }
   }
 
+  async function handleExport() {
+    setError("");
+    setNotice("");
+    setExporting(true);
+
+    try {
+      const blob = await exportWeeklyShiftsCsv(token, weekStart);
+      const rowCount = countCsvDataRows(await blob.text());
+
+      // Prenos datoteke prek začasne povezave na Blob.
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = buildExportFileName(weekStart);
+      document.body.append(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+
+      setNotice(describeExport(rowCount));
+    } catch (error) {
+      handleError(error);
+    } finally {
+      setExporting(false);
+    }
+  }
+
   if (loading) {
     return <p role="status">Nalaganje urnika …</p>;
   }
@@ -337,12 +371,21 @@ function WeekEditor({
 
       <div className="publish-bar">
         <h3>Izmene ({shifts.length})</h3>
-        <button
-          disabled={busy || draftCount === 0}
-          onClick={handlePublish}
-        >
-          {busy ? "Obdelovanje …" : `Objavi urnik (${draftCount})`}
-        </button>
+        <div className="actions">
+          <button
+            className="secondary"
+            disabled={busy || exporting}
+            onClick={handleExport}
+          >
+            {exporting ? "Izvažanje …" : "Izvozi CSV"}
+          </button>
+          <button
+            disabled={busy || exporting || draftCount === 0}
+            onClick={handlePublish}
+          >
+            {busy ? "Obdelovanje …" : `Objavi urnik (${draftCount})`}
+          </button>
+        </div>
       </div>
 
       {shifts.length === 0 ? (

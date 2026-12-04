@@ -127,6 +127,8 @@ je potrebna ponovna prijava.
 
 Vodja izbere »Pregled za vodjo«, določi teden, doda osnutke izmen
 in jih objavi. Konec izmene mora biti po začetku.
+Z gumbom »Izvozi CSV« prenese objavljene izmene izbranega tedna
+v datoteko CSV, ki jo odpre v Excelu.
 
 Zaposleni izbere »Moje izmene«. Koledar prikazuje samo njegove
 objavljene izmene ter omogoča preklapljanje med tedni.
@@ -165,6 +167,7 @@ Zaščitene poti zahtevajo glavo `Authorization: Bearer <žeton>`.
 | `POST /api/shifts` | Vodja | Ustvarjanje osnutka |
 | `GET /api/shifts?weekStart=2030-02-04` | Vodja | Tedenski urnik |
 | `POST /api/shifts/publish` | Vodja | Objava tedna |
+| `GET /api/shifts/export?weekStart=2030-02-04` | Vodja | Izvoz objavljenih izmen tedna v CSV |
 | `GET /api/me/shifts?weekStart=2030-02-04` | Zaposleni | Lastne objavljene izmene |
 | `GET /api/me/unavailability` | Zaposleni | Lastna nerazpoložljivost |
 | `POST /api/me/unavailability` | Zaposleni | Dodajanje nerazpoložljivosti |
@@ -180,6 +183,9 @@ Datumi imajo obliko `YYYY-MM-DD`, ure pa `HH:mm`.
 - Prijava sprejme `email` in `password`.
 - Ustvarjanje izmene sprejme `employeeId`, `date`, `startTime` in `endTime`.
 - Objava sprejme `weekStart`.
+- Izvoz CSV sprejme `weekStart` in vrne datoteko `shiftflow-urnik-<weekStart>.csv`
+  s stolpci `Datum;Začetek;Konec;Zaposleni;E-pošta` (UTF-8 z BOM, ločilo `;`).
+  Vključene so samo objavljene izmene tedna; prazen teden vrne samo glavo.
 - Nerazpoložljivost sprejme `date`, `startTime` in `endTime`.
 - Osebne poti določijo zaposlenega iz prijave.
 - Oddaja zahteve sprejme `shiftId` in `recipientId`. Zaposleni lahko predlaga samo svojo objavljeno izmeno drugemu zaposlenemu.

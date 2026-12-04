@@ -11,6 +11,7 @@ Pomembne odločitve o projektu dokumentiramo v obliki MADR. Vsaka odločitev vkl
 - [Docker Compose za lokalni PostgreSQL](0007-docker-compose-za-lokalno-bazo.md)
 - [Zod za validacijo vhodnih podatkov REST API-ja](0008-zod-validacija-podatkov.md)
 - [Atomarna potrditev menjave izmene in ponovno preverjanje konfliktov](0009-atomarna-potrditev-menjave.md)
+- [Izvoz urnika v CSV na backendu, prilagojen Excelu](0010-format-izvoza-csv.md)
 
 Predloga: [adr-template.md](adr-template.md).
 

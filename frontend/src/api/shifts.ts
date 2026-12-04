@@ -83,6 +83,27 @@ export async function createShift(
   return result.shift;
 }
 
+// Vrne CSV objavljenih izmen tedna kot Blob. Blob ohrani oznako BOM, ki jo
+// Excel potrebuje za šumnike (response.text() bi jo odstranil).
+export async function exportWeeklyShiftsCsv(
+  token: string,
+  weekStart: string
+): Promise<Blob> {
+  const query = new URLSearchParams({ weekStart });
+
+  const response = await apiFetch(`/api/shifts/export?${query}`, {
+    headers: {
+      Authorization: `Bearer ${token}`
+    }
+  });
+
+  if (!response.ok) {
+    await readResponse<unknown>(response);
+  }
+
+  return response.blob();
+}
+
 export async function publishWeek(
   token: string,
   weekStart: string

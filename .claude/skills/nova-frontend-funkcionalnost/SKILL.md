@@ -40,6 +40,17 @@ export async function getXxx(token: string, signal?: AbortSignal): Promise<Xxx[]
 - Ne-JSON odgovor (npr. datoteka): `response.blob()`/`text()` po preverjanju
   `response.ok`; pri napaki pokliči `readResponse` za sporočilo.
 
+### Pasti (iz izkušenj na projektu)
+
+- **Prenos datoteke**: beri `response.blob()`, ne `text()` – `text()`
+  odstrani BOM. Ime datoteke sestavi na frontendu: `Content-Disposition`
+  med domenama Netlify ↔ Azure brez `Access-Control-Expose-Headers` ni
+  berljiv. Prenos: `URL.createObjectURL` → začasni `<a download>` →
+  `URL.revokeObjectURL`.
+- **Nevidni znaki**: BOM in podobne znake v kodi piši kot `"\uFEFF"`, v
+  testih kot `String.fromCharCode(0xfeff)`; dobesedni znak ESLint zavrne
+  (`no-irregular-whitespace`).
+
 ## 2. UI
 
 - Žeton in seja: `const { token, signOut, expireSession } = useAuth();`
