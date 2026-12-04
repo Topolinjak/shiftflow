@@ -83,6 +83,10 @@ CI (`lint`, `build`, `test`) je obvezen za merge v `main`.
 ## Konvencije
 
 - TypeScript strict; brez `any`, raje `unknown` + zoženje tipov.
+- Nevidnih znakov (BOM, nedeljivi presledek, ničelna širina) ne piši
+  dobesedno: v kodi ubežni zapis `"\uFEFF"`, v testih
+  `String.fromCharCode(0xfeff)`. Dobesedni znak je pri pregledu neviden in
+  ga ESLint (`no-irregular-whitespace`) zavrne.
 - Datoteke: `kebab-case.ts` (backend, `frontend/src/api`, `lib`);
   React komponente in strani `PascalCase.tsx` (`XxxPage.tsx`).
 - Backend endpoint: Zod shema v `src/validation/<vir>.ts` (`.strict()`),
@@ -98,6 +102,13 @@ CI (`lint`, `build`, `test`) je obvezen za merge v `main`.
 - Commiti: Conventional Commits v slovenščini (`feat: …`, `fix: …`,
   `docs: …`, `ci: …`, `chore: …`). Vsaka sprememba v svoji veji + PR v
   `Topolinjak/shiftflow:main` (nikoli v upstream `matejadju/shiftflow`).
+
+## Nova funkcionalnost – specifikacijski tok
+
+`docs/specs/NNN-<ime>/`: `spec.md` (zahteve, sprejemni kriteriji AC-n) →
+`plan.md` (tehnični načrt; **počakaj na potrditev uporabnika**) →
+`tasks.md` (naloge z AC in odvisnostmi; sproti jih odkljukaj) →
+implementacija s skilli → PR (orodje, model, uporabljeni skilli, posegi).
 
 ## Skilli (`.claude/skills/`)
 

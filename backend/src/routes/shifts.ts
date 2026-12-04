@@ -15,6 +15,7 @@ import {
   weekQuerySchema
 } from "../validation/shifts.js";
 import { isShiftOverlapError } from "../lib/shift-conflict.js";
+import { toCsv } from "../lib/csv.js";
 
 const router = Router();
 
@@ -180,6 +181,64 @@ router.get("/", async (req, res, next) => {
       weekStart,
       shifts: shifts.map(serializeShift)
     });
+  } catch (error) {
+    next(error);
+  }
+});
+
+const exportHeader = ["Datum", "Začetek", "Konec", "Zaposleni", "E-pošta"];
+
+// Izvoz objavljenega tedna v CSV (US-13, docs/specs/001-izvoz-csv).
+router.get("/export", async (req, res, next) => {
+  const result = weekQuerySchema.safeParse(req.query);
+
+  if (!result.success) {
+    res.status(400).json({
+      message: "Podajte veljaven ponedeljek v parametru weekStart.",
+      errors: result.error.flatten().fieldErrors
+    });
+    return;
+  }
+
+  try {
+    const { weekStart } = result.data;
+
+    const shifts = await prisma.shift.findMany({
+      where: {
+        status: ShiftStatus.PUBLISHED,
+        date: {
+          gte: toDatabaseDate(weekStart),
+          lt: getWeekEnd(weekStart)
+        }
+      },
+      select: {
+        date: true,
+        startTime: true,
+        endTime: true,
+        employee: {
+          select: { firstName: true, lastName: true, email: true }
+        }
+      },
+      orderBy: [
+        { date: "asc" },
+        { startTime: "asc" },
+        { employee: { lastName: "asc" } },
+        { employee: { firstName: "asc" } },
+        { id: "asc" }
+      ]
+    });
+
+    const rows = shifts.map((shift) => [
+      formatDate(shift.date),
+      formatTime(shift.startTime),
+      formatTime(shift.endTime),
+      `${shift.employee.firstName} ${shift.employee.lastName}`,
+      shift.employee.email
+    ]);
+
+    res.attachment(`shiftflow-urnik-${weekStart}.csv`);
+    res.type("text/csv; charset=utf-8");
+    res.send(toCsv(exportHeader, rows));
   } catch (error) {
     next(error);
   }

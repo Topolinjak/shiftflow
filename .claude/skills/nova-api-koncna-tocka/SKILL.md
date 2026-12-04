@@ -63,6 +63,19 @@ Pravila:
 - Ne-JSON odgovor (npr. CSV): nastavi `Content-Type` in po potrebi
   `Content-Disposition: attachment; filename="..."`, napake pa še vedno JSON.
 
+### Pasti (iz izkušenj na projektu)
+
+- **Nevidni znaki v izvorni kodi**: posebnih znakov (BOM `U+FEFF`, ničelna
+  širina, nedeljivi presledek) ne piši dobesedno – ESLint
+  (`no-irregular-whitespace`) jih zavrne v regexih in template literalih,
+  v navadnih nizih pa ostanejo neopazni. V kodi uporabi ubežni zapis
+  `"\uFEFF"`, v testih pa `String.fromCharCode(0xfeff)`. Če hook javi
+  »Irregular whitespace«, znak zamenjaj z ubežnim zapisom (ne s `sed`, ki
+  `\u` razume kot ukaz za veliko črko).
+- **`res.attachment(ime)`** v Express 5 ime brez posebnih znakov zapiše
+  **brez** narekovajev (`attachment; filename=x.csv`); v testu preverjaj z
+  regexom, ki dopušča obe obliki.
+
 ## 3. Registracija – `src/app.ts`
 
 Dodaj `app.use("/api/<pot>", router)` **pred** 404 handler. Pazi na vrstni red,
@@ -79,7 +92,11 @@ nad `createApp(config.FRONTEND_URL)`; baza je `shiftflow_api_test`.
   expiresIn: "1h", issuer: "shiftflow-api", audience: "shiftflow-web" })`.
 - Ustvarjene ID-je zbiraj v tabele; `after` jih pobriše (`deleteMany` po ID)
   in v `finally` pokliče `prisma.$disconnect()`. Ne briši tujih podatkov.
-- Datume v testih postavi v prihodnost (npr. leto 2030), da ne trčijo s seedom.
+- Datume v testih postavi v prihodnost, da ne trčijo s seedom. Testne
+  datoteke tečejo **vzporedno nad isto bazo**: pred izbiro tedna preveri
+  zasedene datume (`grep -o "20[0-9][0-9]-[0-9][0-9]-[0-9][0-9]" tests/*.ts`)
+  in izberi neuporabljen teden; pri seznamih preverjaj samo zapise svojih
+  testnih uporabnikov (filtriraj po njihovi e-pošti/ID).
 - Imena testov v slovenščini, npr. `"Zaposleni izvozi samo lastne izmene"`.
 
 Minimalni nabor primerov:
