@@ -262,6 +262,50 @@ in povezavo `Closes #<številka>`.
 
 Napredek spremljamo v GitHub Projects: To Do → Doing → Done.
 
+## Agentno programiranje
+
+Projekt je pripravljen za delo s kodirnim agentom **Claude Code**
+(model Claude Opus 5.5). Agent v repozitoriju najde navodila, kontekst,
+ponovljive postopke, povratne informacije (lint, testi) in dostop do GitHuba.
+
+### Zagon
+
+1. Namestimo Claude Code (CLI `npm install -g @anthropic-ai/claude-code`
+   ali razširitev za VS Code) in se prijavimo.
+2. Za GitHub MCP ustvarimo fine-grained Personal Access Token (samo
+   repozitorij `Topolinjak/shiftflow`; Contents: read, Pull requests in
+   Issues: read & write, Actions: read) in ga shranimo v okoljsko
+   spremenljivko, nikoli v repozitorij:
+
+   ```powershell
+   [Environment]::SetEnvironmentVariable("GITHUB_PAT", "<žeton>", "User")
+   ```
+
+3. Pripravimo lokalno okolje po razdelku [Lokalni zagon](#lokalni-zagon)
+   (Docker baza je potrebna za backend teste).
+4. V korenu repozitorija zaženemo `claude` (ali odpremo mapo v VS Code),
+   ob prvem zagonu odobrimo MCP strežnik `github` iz `.mcp.json` in
+   povezavo preverimo z ukazom `/mcp`.
+
+Funkcionalnosti razvijamo po specifikacijskem toku v `docs/specs/NNN-<ime>/`:
+`spec.md` (zahteve in sprejemni kriteriji) → `plan.md` (tehnični načrt, ki ga
+pregleda človek) → `tasks.md` (naloge) → implementacija s testi → PR.
+
+### Datoteke za agenta
+
+| Datoteka | Namen |
+| --- | --- |
+| `AGENTS.md` | Glavna navodila: ukazi, struktura, dokumentacija, konvencije, pravilo lint + testi, zaščitene datoteke, varnostne omejitve. |
+| `CLAUDE.md` | Za Claude Code; vsebuje samo `@AGENTS.md`. |
+| `.claude/settings.json` | Dovoljenja (`allow`/`ask`/`deny`): prepoved branja `.env` in ključev, nevarnih ukazov (`rm -rf`, `git push --force` …), potrditev za migracije, workflowe in odvisnosti; registracija hooka. |
+| `.claude/hooks/lint-changed.mjs` | Hook po Edit/Write: `eslint --fix` na spremenjeni datoteki v `frontend/` ali `backend/`, preostale napake vrne agentu. |
+| `.claude/skills/nova-api-koncna-tocka/` | Skill: nov REST endpoint z validacijo, testi in dokumentacijo. |
+| `.claude/skills/nova-frontend-funkcionalnost/` | Skill: nov API klic, stran/komponenta in Vitest testi. |
+| `.claude/skills/nov-adr/` | Skill: nov ADR v `docs/adr/` po predlogi MADR. |
+| `.mcp.json` | MCP strežnik GitHub (žeton iz `GITHUB_PAT`). |
+| `docs/specs/` | Specifikacije funkcionalnosti (spec, plan, tasks). |
+| `docs/`, `docs/adr/` | Obstoječa dokumentacija in arhitekturne odločitve, na katere kaže `AGENTS.md`. |
+
 ## Dokumentacija
 
 - [Zasnova rešitve](docs/01-zasnova-resitve.md)
