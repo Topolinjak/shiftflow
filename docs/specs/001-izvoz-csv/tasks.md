@@ -58,7 +58,7 @@ prejšnjo nalogo.
 - [x] **T13 – Ročni pregled**
   Lokalni zagon, prijava kot vodja, objava in izvoz tedna, odpiranje CSV v
   Excelu (stolpci, šumniki), prazen teden. Izvede uporabnik.
-- [ ] **T14 – Pull request**
+- [x] **T14 – Pull request** (PR #10)
   Commit in push (uporabnik), PR v `Topolinjak/shiftflow:main` prek GitHub
   MCP z opisom: orodje in model, uporabljeni skilli, število posegov,
   dopolnitve AGENTS.md/skillov; CI zelen.
