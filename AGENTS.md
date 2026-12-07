@@ -67,6 +67,8 @@ npm.cmd run build             # tsc -b + vite build
 
 Vitest javi "failed to find the current suite", če pot začne z malim `c:\`
 (terminal VS Code) – poženi iz poti z velikim `C:\`.
+Če backend testi javijo `P1001: Can't reach database server`, baza ne teče:
+`docker compose up -d` in počakaj na `(healthy)` (`docker compose ps`).
 
 ## Pravilo pred oddajo spremembe
 

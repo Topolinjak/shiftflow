@@ -1,5 +1,22 @@
 import { describe, expect, it } from "vitest";
-import { addDays, displayDate, formatLocalDate, getMonday } from "./week";
+import {
+  addDays,
+  displayDate,
+  formatDuration,
+  formatLocalDate,
+  getMonday
+} from "./week";
+
+describe("formatDuration", () => {
+  it.each([
+    [0, "0 h"],
+    [45, "0 h 45 min"],
+    [2250, "37 h 30 min"],
+    [2400, "40 h"]
+  ])("%i minut prikaže kot %s", (minutes, expected) => {
+    expect(formatDuration(minutes)).toBe(expected);
+  });
+});
 
 describe("formatLocalDate", () => {
   it("vrne datum v obliki YYYY-MM-DD z vodilnimi ničlami", () => {

@@ -22,6 +22,13 @@ export function addDays(value: string, days: number): string {
   return formatLocalDate(date);
 }
 
+export function formatDuration(minutes: number): string {
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+
+  return rest === 0 ? `${hours} h` : `${hours} h ${rest} min`;
+}
+
 export function displayDate(value: string): string {
   return new Intl.DateTimeFormat("sl-SI", {
     day: "numeric",

@@ -75,6 +75,10 @@ Pravila:
 - **`res.attachment(ime)`** v Express 5 ime brez posebnih znakov zapiše
   **brez** narekovajev (`attachment; filename=x.csv`); v testu preverjaj z
   regexom, ki dopušča obe obliki.
+- **Urejanje v več korakih**: hook po vsakem urejanju zažene ESLint, zato
+  nov uvoz ali spremenljivka brez uporabe sproži »unused variable«. Najprej
+  dodaj kodo, ki jo uporablja, nato uvoz – ali vse spremeni v enem
+  urejanju (`Write`).
 
 ## 3. Registracija – `src/app.ts`
 

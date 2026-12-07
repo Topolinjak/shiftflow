@@ -8,11 +8,17 @@ export type MyShift = {
   endTime: string;
 };
 
+export type MyWeek = {
+  weekStart: string;
+  shifts: MyShift[];
+  totalMinutes: number;
+};
+
 export async function getMyShifts(
   token: string,
   weekStart: string,
   signal?: AbortSignal
-): Promise<MyShift[]> {
+): Promise<MyWeek> {
   const query = new URLSearchParams({ weekStart });
 
   const response = await apiFetch(`/api/me/shifts?${query}`, {
@@ -22,10 +28,5 @@ export async function getMyShifts(
     signal
   });
 
-  const result = await readResponse<{
-    weekStart: string;
-    shifts: MyShift[];
-  }>(response);
-
-  return result.shifts;
+  return readResponse<MyWeek>(response);
 }
