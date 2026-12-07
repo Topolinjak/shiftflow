@@ -236,7 +236,14 @@ jobs:
         working-directory: backend-package
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
-        run: npx prisma migrate deploy
+        # Neon se ob neaktivnosti uspava; prva povezava lahko pade s P1001.
+        run: |
+          for attempt in 1 2 3; do
+            npx prisma migrate deploy && exit 0
+            echo "Poskus $attempt ni uspel, ponovno čez 15 s …"
+            sleep 15
+          done
+          exit 1
 
       - name: Deploy backend to Azure App Service
         uses: azure/webapps-deploy@v3
