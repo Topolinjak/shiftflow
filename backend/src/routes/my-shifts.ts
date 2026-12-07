@@ -5,6 +5,7 @@ import { requireAuth, requireRole } from "../middleware/auth.js";
 import {
   formatDate,
   formatTime,
+  getDurationMinutes,
   getWeekEnd,
   toDatabaseDate
 } from "../lib/shift-time.js";
@@ -64,7 +65,12 @@ router.get("/shifts", async (req, res, next) => {
         date: formatDate(shift.date),
         startTime: formatTime(shift.startTime),
         endTime: formatTime(shift.endTime)
-      }))
+      })),
+      totalMinutes: shifts.reduce(
+        (sum, shift) =>
+          sum + getDurationMinutes(shift.startTime, shift.endTime),
+        0
+      )
     });
   } catch (error) {
     next(error);

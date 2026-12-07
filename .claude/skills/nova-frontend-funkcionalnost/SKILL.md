@@ -50,6 +50,10 @@ export async function getXxx(token: string, signal?: AbortSignal): Promise<Xxx[]
 - **Nevidni znaki**: BOM in podobne znake v kodi piši kot `"\uFEFF"`, v
   testih kot `String.fromCharCode(0xfeff)`; dobesedni znak ESLint zavrne
   (`no-irregular-whitespace`).
+- **Urejanje v več korakih**: hook po vsakem urejanju zažene ESLint, zato
+  nov uvoz ali spremenljivka brez uporabe sproži »unused variable«. Najprej
+  dodaj kodo, ki jo uporablja, nato uvoz – ali vse spremeni v enem
+  urejanju (`Write`).
 
 ## 2. UI
 

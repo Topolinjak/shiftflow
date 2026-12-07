@@ -16,6 +16,7 @@ import { SwapProposalForm } from "../components/SwapProposalForm";
 import {
   addDays,
   displayDate,
+  formatDuration,
   formatLocalDate,
   getMonday
 } from "../lib/week";
@@ -129,6 +130,7 @@ function WeekCalendar({
   onRetry
 }: WeekCalendarProps) {
   const [shifts, setShifts] = useState<MyShift[]>([]);
+  const [totalMinutes, setTotalMinutes] = useState(0);
   const [openSwaps, setOpenSwaps] = useState<OpenSwap[]>([]);
   const [selectedShift, setSelectedShift] = useState<MyShift | null>(
     null
@@ -142,13 +144,14 @@ function WeekCalendar({
 
     async function load() {
       try {
-        const [weeklyShifts, requests] = await Promise.all([
+        const [week, requests] = await Promise.all([
           getMyShifts(token, weekStart, controller.signal),
           getSwapRequests(token, controller.signal)
         ]);
 
         if (!controller.signal.aborted) {
-          setShifts(weeklyShifts);
+          setShifts(week.shifts);
+          setTotalMinutes(week.totalMinutes);
 
           setOpenSwaps(
             requests
@@ -224,6 +227,11 @@ function WeekCalendar({
 
   return (
     <>
+      <p>
+        Načrtovane ure: <strong>{formatDuration(totalMinutes)}</strong> ·
+        Število izmen: {shifts.length}
+      </p>
+
       <div className="actions">
         <button className="secondary" onClick={onRetry}>
           Osveži koledar

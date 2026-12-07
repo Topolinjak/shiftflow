@@ -132,6 +132,8 @@ v datoteko CSV, ki jo odpre v Excelu.
 
 Zaposleni izbere »Moje izmene«. Koledar prikazuje samo njegove
 objavljene izmene ter omogoča preklapljanje med tedni.
+Nad koledarjem je seštevek načrtovanih ur izbranega tedna
+(npr. »Načrtovane ure: 37 h 30 min · Število izmen: 5«).
 Za prazen teden se prikaže obvestilo.
 
 Zaposleni prek »Moja nerazpoložljivost« vnese datum in časovni interval,
@@ -168,7 +170,7 @@ Zaščitene poti zahtevajo glavo `Authorization: Bearer <žeton>`.
 | `GET /api/shifts?weekStart=2030-02-04` | Vodja | Tedenski urnik |
 | `POST /api/shifts/publish` | Vodja | Objava tedna |
 | `GET /api/shifts/export?weekStart=2030-02-04` | Vodja | Izvoz objavljenih izmen tedna v CSV |
-| `GET /api/me/shifts?weekStart=2030-02-04` | Zaposleni | Lastne objavljene izmene |
+| `GET /api/me/shifts?weekStart=2030-02-04` | Zaposleni | Lastne objavljene izmene tedna in seštevek načrtovanih minut (`totalMinutes`) |
 | `GET /api/me/unavailability` | Zaposleni | Lastna nerazpoložljivost |
 | `POST /api/me/unavailability` | Zaposleni | Dodajanje nerazpoložljivosti |
 | `DELETE /api/me/unavailability/:id` | Zaposleni | Brisanje lastnega vnosa |

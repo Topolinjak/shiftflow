@@ -7,7 +7,11 @@ import request from "supertest";
 import { createApp } from "../src/app.js";
 import { config } from "../src/config.js";
 import { prisma } from "../src/lib/prisma.js";
-import { Role, ShiftStatus } from "../src/generated/prisma/enums.js";
+import {
+  Role,
+  ShiftStatus,
+  SwapStatus
+} from "../src/generated/prisma/enums.js";
 import {
   toDatabaseDate,
   toDatabaseTime
@@ -22,10 +26,15 @@ assert.equal(
 const app = createApp(config.FRONTEND_URL);
 const userIds: string[] = [];
 const shiftIds: string[] = [];
+const swapRequestIds: string[] = [];
 
 const weekStart = "2030-02-04";
 const emptyWeek = "2030-03-04";
+const durationsWeek = "2030-05-06";
+const swapWeek = "2030-05-13";
 
+let employeeId: string;
+let otherEmployeeId: string;
 let employeeToken: string;
 let otherEmployeeToken: string;
 let managerToken: string;
@@ -43,6 +52,35 @@ function issueToken(userId: string): string {
     issuer: "shiftflow-api",
     audience: "shiftflow-web"
   });
+}
+
+async function createShift(
+  employeeId: string,
+  date: string,
+  status: ShiftStatus,
+  startTime = "08:00",
+  endTime = "16:00"
+) {
+  const shift = await prisma.shift.create({
+    data: {
+      employeeId,
+      date: toDatabaseDate(date),
+      startTime: toDatabaseTime(startTime),
+      endTime: toDatabaseTime(endTime),
+      status
+    }
+  });
+
+  shiftIds.push(shift.id);
+  return shift.id;
+}
+
+function getWeek(token: string, week: string) {
+  return request(app)
+    .get("/api/me/shifts")
+    .query({ weekStart: week })
+    .set("Authorization", `Bearer ${token}`)
+    .expect(200);
 }
 
 before(async () => {
@@ -68,28 +106,11 @@ before(async () => {
   const other = await createUser("other", Role.EMPLOYEE);
   const manager = await createUser("manager", Role.MANAGER);
 
+  employeeId = employee.id;
+  otherEmployeeId = other.id;
   employeeToken = issueToken(employee.id);
   otherEmployeeToken = issueToken(other.id);
   managerToken = issueToken(manager.id);
-
-  async function createShift(
-    employeeId: string,
-    date: string,
-    status: ShiftStatus
-  ) {
-    const shift = await prisma.shift.create({
-      data: {
-        employeeId,
-        date: toDatabaseDate(date),
-        startTime: toDatabaseTime("08:00"),
-        endTime: toDatabaseTime("16:00"),
-        status
-      }
-    });
-
-    shiftIds.push(shift.id);
-    return shift.id;
-  }
 
   mondayId = await createShift(
     employee.id,
@@ -172,6 +193,10 @@ test("Zaposleni vidi samo lastne objavljene izmene izbranega tedna", async () =>
   assert.equal(ids.includes(draftId), false);
   assert.equal(ids.includes(otherShiftId), false);
 
+  // Dve lastni objavljeni izmeni po 8 h; osnutek, tuja izmena in sosednja
+  // tedna niso šteti.
+  assert.equal(response.body.totalMinutes, 960);
+
   const otherResponse = await request(app)
     .get("/api/me/shifts")
     .query({ weekStart })
@@ -193,8 +218,71 @@ test("Teden brez izmen vrne prazen seznam", async () => {
 
   assert.deepEqual(response.body, {
     weekStart: emptyWeek,
-    shifts: []
+    shifts: [],
+    totalMinutes: 0
   });
+});
+
+test("Seštevek upošteva različna trajanja izmen v minutah", async () => {
+  await createShift(
+    employeeId,
+    durationsWeek,
+    ShiftStatus.PUBLISHED,
+    "06:30",
+    "14:00"
+  );
+
+  await createShift(
+    employeeId,
+    "2030-05-08",
+    ShiftStatus.PUBLISHED,
+    "22:00",
+    "23:45"
+  );
+
+  const response = await getWeek(employeeToken, durationsWeek);
+
+  assert.equal(response.body.shifts.length, 2);
+  assert.equal(response.body.totalMinutes, 450 + 105);
+});
+
+test("Po potrjeni menjavi se seštevek posodobi pri obeh zaposlenih", async () => {
+  const shiftId = await createShift(
+    employeeId,
+    swapWeek,
+    ShiftStatus.PUBLISHED,
+    "08:00",
+    "12:00"
+  );
+
+  assert.equal((await getWeek(employeeToken, swapWeek)).body.totalMinutes, 240);
+  assert.equal(
+    (await getWeek(otherEmployeeToken, swapWeek)).body.totalMinutes,
+    0
+  );
+
+  const swapRequest = await prisma.swapRequest.create({
+    data: {
+      shiftId,
+      requesterId: employeeId,
+      recipientId: otherEmployeeId,
+      status: SwapStatus.ACCEPTED
+    }
+  });
+
+  swapRequestIds.push(swapRequest.id);
+
+  await request(app)
+    .patch(`/api/manager/swap-requests/${swapRequest.id}/decision`)
+    .set("Authorization", `Bearer ${managerToken}`)
+    .send({ decision: "APPROVE" })
+    .expect(200);
+
+  assert.equal((await getWeek(employeeToken, swapWeek)).body.totalMinutes, 0);
+  assert.equal(
+    (await getWeek(otherEmployeeToken, swapWeek)).body.totalMinutes,
+    240
+  );
 });
 
 test("Manjkajoč ali neveljaven začetek tedna je zavrnjen", async () => {
@@ -225,6 +313,10 @@ test("Identitete zaposlenega ni mogoče določiti s parametrom", async () => {
 
 after(async () => {
   try {
+    await prisma.swapRequest.deleteMany({
+      where: { id: { in: swapRequestIds } }
+    });
+
     await prisma.shift.deleteMany({
       where: { id: { in: shiftIds } }
     });

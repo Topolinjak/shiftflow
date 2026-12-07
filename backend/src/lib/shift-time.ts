@@ -26,6 +26,11 @@ export function getWeekEnd(weekStart: string): Date {
   return end;
 }
 
+// Izmene ne segajo čez polnoč (validacija zahteva endTime > startTime).
+export function getDurationMinutes(startTime: Date, endTime: Date): number {
+  return Math.round((endTime.getTime() - startTime.getTime()) / 60_000);
+}
+
 export function formatDate(value: Date): string {
   return value.toISOString().slice(0, 10);
 }
