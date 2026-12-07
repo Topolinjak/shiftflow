@@ -49,10 +49,10 @@ prejšnjo nalogo.
 
 ## Zaključek
 
-- [ ] **T11 – Ročni pregled**
+- [x] **T11 – Ročni pregled**
   Lokalni zagon, prijava kot zaposleni, teden z izmenami (seštevek se
   ujema s koledarjem), prazen teden (`0 h`). Izvede uporabnik.
-- [ ] **T12 – Pull request**
+- [x] **T12 – Pull request** (PR #12)
   Commit in push (uporabnik), PR v `Topolinjak/shiftflow:main` prek GitHub
   MCP z opisom: orodje in model, uporabljeni skilli, število posegov,
   dopolnitve AGENTS.md/skillov; CI zelen.
