@@ -56,6 +56,33 @@ async function main() {
       )
     );
 
+    // Ločen račun za MCP strežnik z lastnim geslom (samo, če je nastavljeno).
+    const agentPassword = process.env.SEED_AGENT_PASSWORD;
+
+    if (agentPassword) {
+      if (agentPassword.length < 12) {
+        throw new Error("SEED_AGENT_PASSWORD mora vsebovati vsaj 12 znakov.");
+      }
+
+      const agent = {
+        firstName: "Agent",
+        lastName: "MCP",
+        email: "agent@shiftflow.local",
+        role: Role.MANAGER
+      };
+
+      await prisma.user.upsert({
+        where: { email: agent.email },
+        update: {},
+        create: {
+          ...agent,
+          passwordHash: await bcrypt.hash(agentPassword, 12)
+        }
+      });
+
+      users.push(agent);
+    }
+
     console.log("Začetni uporabniki so pripravljeni:");
 
     for (const user of users) {
