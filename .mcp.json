@@ -6,6 +6,16 @@
       "headers": {
         "Authorization": "Bearer ${GITHUB_PAT}"
       }
+    },
+    "shiftflow": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["mcp-server/src/index.ts"],
+      "env": {
+        "SHIFTFLOW_API_URL": "${SHIFTFLOW_API_URL:-http://localhost:3000}",
+        "SHIFTFLOW_AGENT_EMAIL": "${SHIFTFLOW_AGENT_EMAIL:-agent@shiftflow.local}",
+        "SHIFTFLOW_AGENT_PASSWORD": "${SHIFTFLOW_AGENT_PASSWORD}"
+      }
     }
   }
 }

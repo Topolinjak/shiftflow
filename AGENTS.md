@@ -20,7 +20,7 @@ Jezik uporabniškega vmesnika, sporočil o napakah, testov in dokumentacije je
 - `backend/tests/` – integracijski API testi (node:test + supertest, prava baza).
 - `docs/` – dokumentacija (glej spodaj), `docs/specs/NNN-<ime>/` specifikacije.
 - `.github/workflows/ci-cd.yml` – CI/CD (lint, build, test, deploy).
-- `.claude/` – nastavitve agenta, skilli in hooki.
+- `.claude/` – nastavitve agenta, skilli, hooki; `mcp-server/` – lasten MCP strežnik.
 
 ## Dokumentacija – kdaj jo preberi
 
@@ -63,6 +63,8 @@ npm.cmd run dev               # http://localhost:5173 (proxy /api → :3000)
 npm.cmd run lint
 npm.cmd test                  # Vitest
 npm.cmd run build             # tsc -b + vite build
+
+cd mcp-server; npm.cmd ci; npm.cmd run typecheck; npm.cmd test   # MCP, brez builda
 ```
 
 Vitest javi "failed to find the current suite", če pot začne z malim `c:\`
@@ -77,6 +79,7 @@ teste za vsak del, ki si ga spremenil**:
 
 - backend: `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd test`
 - frontend: `npm.cmd run lint`, `npm.cmd test`, `npm.cmd run build`
+- mcp-server: `npm.cmd run typecheck`, `npm.cmd test`
 
 Če kaj pade, popravi in ponovi. Ne izklapljaj pravil ESLint, ne dodajaj
 `// eslint-disable` in ne briši ali preskakuj testov, da bi bili zeleni.
@@ -142,5 +145,6 @@ to izrecno zahteva.
 - **Hook** `.claude/hooks/lint-changed.mjs`: po vsakem Edit/Write izvorne
   datoteke v `frontend/` ali `backend/` zažene `eslint --fix` samo na tej
   datoteki; preostale napake vrne agentu, ki jih mora popraviti.
-- **MCP** (`.mcp.json`): GitHub MCP; žeton bere iz okoljske spremenljivke
-  `GITHUB_PAT`. Skrivnosti nikoli ne zapisuj v repozitorij ali v izhod.
+- **MCP** (`.mcp.json`): `github` (žeton iz `GITHUB_PAT`) in `shiftflow`
+  (`mcp-server/`, geslo iz `SHIFTFLOW_AGENT_PASSWORD`; `publish_week` samo na
+  izrecno zahtevo). Skrivnosti nikoli ne zapisuj v repozitorij ali v izhod.

@@ -310,7 +310,8 @@ pregleda človek) → `tasks.md` (naloge) → implementacija s testi → PR.
 | `.claude/skills/nova-api-koncna-tocka/` | Skill: nov REST endpoint z validacijo, testi in dokumentacijo. |
 | `.claude/skills/nova-frontend-funkcionalnost/` | Skill: nov API klic, stran/komponenta in Vitest testi. |
 | `.claude/skills/nov-adr/` | Skill: nov ADR v `docs/adr/` po predlogi MADR. |
-| `.mcp.json` | MCP strežnik GitHub (žeton iz `GITHUB_PAT`). |
+| `.mcp.json` | MCP strežnika: GitHub (žeton iz `GITHUB_PAT`) in `shiftflow` (lasten, poverilnice iz `SHIFTFLOW_AGENT_*`). |
+| `mcp-server/` | Lasten MCP strežnik, prek katerega agent uporablja aplikacijo (orodja `list_employees`, `get_week_schedule`, `create_shift`, `publish_week`, vir `shiftflow://data-model`); glej [mcp-server/README.md](mcp-server/README.md). |
 | `docs/specs/` | Specifikacije funkcionalnosti (spec, plan, tasks). |
 | `docs/`, `docs/adr/` | Obstoječa dokumentacija in arhitekturne odločitve, na katere kaže `AGENTS.md`. |
 
